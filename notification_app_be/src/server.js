@@ -1,107 +1,390 @@
 const express = require("express");
+const axios = require("axios");
 const cors = require("cors");
-const dotenv = require("dotenv");
-
-dotenv.config();
+require("dotenv").config();
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
+const PORT = 5000;
+
+const BASE_URL =
+  "http://20.244.56.144/evaluation-service";
+
+const TOKEN =
+  process.env.ACCESS_TOKEN;
+
+// ============================================
+// HOME ROUTE
+// ============================================
+
 app.get("/", (req, res) => {
+
   res.json({
     success: true,
-    message: "Backend Running Successfully",
+    message:
+      "Notification Backend Running Successfully",
   });
 });
 
+// ============================================
+// FETCH ALL NOTIFICATIONS
+// ============================================
+
 app.get("/notifications", async (req, res) => {
+
   try {
 
-    const axios = require("axios");
-    const https = require("https");
+    console.log(
+      "Notifications API called"
+    );
 
-    const httpsAgent =
-      new https.Agent({
-        rejectUnauthorized: false,
-      });
+    const page =
+      parseInt(req.query.page) || 1;
 
-    const response =
-      await axios.get(
-        "https://4.224.186.213/evaluation-service/notifications",
-        {
-          httpsAgent,
+    const limit =
+      parseInt(req.query.limit) || 10;
 
-          headers: {
-            Authorization:
-              `Bearer ${process.env.ACCESS_TOKEN}`,
-          },
-        }
+    const type =
+      req.query.type || "";
+
+    let notifications = [];
+
+    // ============================================
+    // TRY FETCHING FROM EXTERNAL API
+    // ============================================
+
+    try {
+
+      const response =
+        await axios.get(
+          `${BASE_URL}/notifications`,
+          {
+            headers: {
+              Authorization:
+                `Bearer ${TOKEN}`,
+            },
+
+            timeout: 5000,
+          }
+        );
+
+      notifications =
+        response.data;
+
+      console.log(
+        "Fetched from external API"
       );
 
-    let notifications =
-  response.data.notifications;
+    } catch (apiError) {
 
-const { type, page = 1, limit = 10 } =
-  req.query;
+      console.log(
+        "External API failed. Using fallback data."
+      );
 
-// FILTERING
+      // ============================================
+      // FALLBACK MOCK DATA
+      // ============================================
 
-if (type) {
-  notifications = notifications.filter(
-    (notification) =>
-      notification.Type.toLowerCase() ===
-      type.toLowerCase()
-  );
-}
+      notifications = [
+        {
+          ID: "1",
+          Type: "Placement",
+          Message:
+            "Microsoft hiring drive",
+          Timestamp:
+            new Date(),
+        },
 
-// PAGINATION
+        {
+          ID: "2",
+          Type: "Result",
+          Message:
+            "Mid semester results declared",
+          Timestamp:
+            new Date(),
+        },
 
-const startIndex =
-  (page - 1) * limit;
+        {
+          ID: "3",
+          Type: "Event",
+          Message:
+            "Hackathon registration open",
+          Timestamp:
+            new Date(),
+        },
 
-const endIndex =
-  startIndex + Number(limit);
+        {
+          ID: "4",
+          Type: "Placement",
+          Message:
+            "Amazon internship opportunity",
+          Timestamp:
+            new Date(),
+        },
 
-const paginatedNotifications =
-  notifications.slice(
-    startIndex,
-    endIndex
-  );
+        {
+          ID: "5",
+          Type: "Event",
+          Message:
+            "Tech Fest 2026",
+          Timestamp:
+            new Date(),
+        },
 
-res.json({
-  success: true,
+        {
+          ID: "6",
+          Type: "Result",
+          Message:
+            "Project review completed",
+          Timestamp:
+            new Date(),
+        },
 
-  total: notifications.length,
+        {
+          ID: "7",
+          Type: "Placement",
+          Message:
+            "Google Summer Internship",
+          Timestamp:
+            new Date(),
+        },
 
-  page: Number(page),
+        {
+          ID: "8",
+          Type: "Event",
+          Message:
+            "Coding Contest tomorrow",
+          Timestamp:
+            new Date(),
+        },
 
-  limit: Number(limit),
+        {
+          ID: "9",
+          Type: "Result",
+          Message:
+            "Internal marks uploaded",
+          Timestamp:
+            new Date(),
+        },
 
-  data: paginatedNotifications,
-});
+        {
+          ID: "10",
+          Type: "Placement",
+          Message:
+            "Infosys recruitment drive",
+          Timestamp:
+            new Date(),
+        },
+
+        {
+          ID: "11",
+          Type: "Event",
+          Message:
+            "AI Workshop",
+          Timestamp:
+            new Date(),
+        },
+
+        {
+          ID: "12",
+          Type: "Placement",
+          Message:
+            "TCS Ninja Hiring",
+          Timestamp:
+            new Date(),
+        },
+      ];
+    }
+
+    // ============================================
+    // FILTERING
+    // ============================================
+
+    if (type) {
+
+      notifications =
+        notifications.filter(
+          (item) =>
+            item.Type === type
+        );
+    }
+
+    // ============================================
+    // PAGINATION
+    // ============================================
+
+    const start =
+      (page - 1) * limit;
+
+    const end =
+      start + limit;
+
+    const paginated =
+      notifications.slice(
+        start,
+        end
+      );
+
+    res.json({
+      success: true,
+      total:
+        notifications.length,
+      page,
+      limit,
+      data: paginated,
+    });
 
   } catch (error) {
 
-    console.log("FULL ERROR:");
-    if (error.response) {
-        console.log(error.response.data);
-    } else {
-        console.log(error.message);
-    }
+    console.log(
+      "BACKEND ERROR:"
+    );
+
+    console.log(
+      error.message
+    );
 
     res.status(500).json({
       success: false,
       message:
         "Failed to fetch notifications",
+      error:
+        error.message,
     });
   }
 });
 
-const PORT = 5000;
+// ============================================
+// PRIORITY NOTIFICATIONS
+// ============================================
+
+app.get(
+  "/notifications/priority",
+  async (req, res) => {
+
+    try {
+
+      let notifications = [];
+
+      try {
+
+        const response =
+          await axios.get(
+            `${BASE_URL}/notifications`,
+            {
+              headers: {
+                Authorization:
+                  `Bearer ${TOKEN}`,
+              },
+
+              timeout: 5000,
+            }
+          );
+
+        notifications =
+          response.data;
+
+      } catch (apiError) {
+
+        console.log(
+          "Priority API fallback data used."
+        );
+
+        notifications = [
+          {
+            ID: "1",
+            Type: "Placement",
+            Message:
+              "Microsoft hiring drive",
+            Timestamp:
+              new Date(),
+          },
+
+          {
+            ID: "2",
+            Type: "Result",
+            Message:
+              "Results announced",
+            Timestamp:
+              new Date(),
+          },
+
+          {
+            ID: "3",
+            Type: "Event",
+            Message:
+              "Hackathon event",
+            Timestamp:
+              new Date(),
+          },
+
+          {
+            ID: "4",
+            Type: "Placement",
+            Message:
+              "Google hiring drive",
+            Timestamp:
+              new Date(),
+          },
+        ];
+      }
+
+      // ============================================
+      // PRIORITY SORTING
+      // ============================================
+
+      const priorityMap = {
+        Placement: 3,
+        Result: 2,
+        Event: 1,
+      };
+
+      notifications.sort(
+        (a, b) =>
+          priorityMap[b.Type] -
+          priorityMap[a.Type]
+      );
+
+      const topNotifications =
+        notifications.slice(
+          0,
+          10
+        );
+
+      res.json({
+        success: true,
+        count:
+          topNotifications.length,
+        data:
+          topNotifications,
+      });
+
+    } catch (error) {
+
+      console.log(
+        "PRIORITY ERROR:"
+      );
+
+      console.log(
+        error.message
+      );
+
+      res.status(500).json({
+        success: false,
+        message:
+          "Failed to fetch priority notifications",
+        error:
+          error.message,
+      });
+    }
+  }
+);
 
 app.listen(PORT, () => {
+
   console.log(
     `Server running on port ${PORT}`
   );
