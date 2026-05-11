@@ -1,0 +1,13 @@
+const Log = require("./src/index");
+const TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJNYXBDbGFpbXMiOnsiYXVkIjoiaHR0cDovLzIwLjI0NC41Ni4xNDQvZXZhbHVhdGlvbi1zZXJ2aWNlIiwiZW1haWwiOiJlMjNjc2V1MDExM0BiZW5uZXR0LmVkdS5pbiIsImV4cCI6MTc3ODQ4MDE0MiwiaWF0IjoxNzc4NDc5MjQyLCJpc3MiOiJBZmZvcmQgTWVkaWNhbCBUZWNobm9sb2dpZXMgUHJpdmF0ZSBMaW1pdGVkIiwianRpIjoiMjBlNGJjODItYjMzNy00ODQxLWE4MjEtMGVmZjlkMzQ4Y2VjIiwibG9jYWxlIjoiZW4tSU4iLCJuYW1lIjoiamF5YW50Iiwic3ViIjoiMzM2OGRkMjQtNDYwNi00Zjc2LWFiOTYtMTViMTlmNzA0ZTc1In0sImVtYWlsIjoiZTIzY3NldTAxMTNAYmVubmV0dC5lZHUuaW4iLCJuYW1lIjoiamF5YW50Iiwicm9sbE5vIjoiZTIzY3NldTAxMTMiLCJhY2Nlc3NDb2RlIjoiVGZEeGdyIiwiY2xpZW50SUQiOiIzMzY4ZGQyNC00NjA2LTRmNzYtYWI5Ni0xNWIxOWY3MDRlNzUiLCJjbGllbnRTZWNyZXQiOiJHcEpjZk1LV01rak1GZHhmIn0.VVGwfdIhH4c24XtpbpWH-_QnRUDGXVUr2HNtrKP7gGc";
+async function testLogger() {
+  const result = await Log(
+    "backend",
+    "info",
+    "handler",
+    "Logger initialized successfully",
+    TOKEN
+  );
+  console.log(result);
+}
+testLogger();
